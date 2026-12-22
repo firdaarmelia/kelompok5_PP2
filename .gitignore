@@ -1,0 +1,7 @@
+build/
+dist/
+target/
+nbproject/private/
+config/db.properties
+*.class
+*.log
