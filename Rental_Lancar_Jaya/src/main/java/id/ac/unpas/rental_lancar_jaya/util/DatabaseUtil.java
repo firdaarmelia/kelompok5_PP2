@@ -22,17 +22,25 @@ public class DatabaseUtil {
             Paths.get("C:\\kelompok5_PP2\\config\\db.properties.example")
     );
 
+    static {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("Driver MySQL JDBC (com.mysql.cj.jdbc.Driver) tidak ditemukan.", e);
+        }
+    }
+
     private DatabaseUtil() {
     }
 
     public static Connection getConnection() throws SQLException {
         Properties props = loadDatabaseProperties();
 
-        String url = props.getProperty("db.url");
-        String user = props.getProperty("db.user");
+        String url = props.getProperty("db.url", "").trim();
+        String user = props.getProperty("db.user", "").trim();
         String password = props.getProperty("db.password", "");
 
-        if (url == null || url.isBlank() || user == null || user.isBlank()) {
+        if (url.isEmpty() || user.isEmpty()) {
             throw new SQLException("Konfigurasi db.url atau db.user belum lengkap di file properties.");
         }
 
@@ -53,8 +61,9 @@ public class DatabaseUtil {
 
     private static Path resolveConfigPath() throws SQLException {
         for (Path candidate : CANDIDATE_CONFIGS) {
-            if (Files.isRegularFile(candidate)) {
-                return candidate;
+            Path normalized = candidate.toAbsolutePath().normalize();
+            if (Files.isRegularFile(normalized)) {
+                return normalized;
             }
         }
         throw new SQLException("File config/db.properties maupun config/db.properties.example tidak ditemukan.");
