@@ -85,6 +85,7 @@ public class LoginFrame extends JFrame {
                         "Login Berhasil",
                         JOptionPane.INFORMATION_MESSAGE
                 );
+                new MainFrame(user.getIdPengguna(), user.getUsername(), user.getRole()).setVisible(true);
                 dispose();
             } else {
                 JOptionPane.showMessageDialog(this, "Username atau password salah.", "Login Gagal", JOptionPane.ERROR_MESSAGE);

@@ -13,6 +13,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.sql.SQLException;
 import java.util.List;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -32,12 +33,11 @@ public class KendaraanPanel extends JPanel {
     private final JTextField txtId = new JTextField(8);
     private final JComboBox<JenisKendaraan> cmbJenis = new JComboBox<>();
     private final JTextField txtPlatNomor = new JTextField(14);
-    private final JTextField txtMerek = new JTextField(16);
-    private final JTextField txtModel = new JTextField(16);
-    private final JTextField txtTahun = new JTextField(8);
+    private final JTextField txtMerkTipe = new JTextField(22);
+    private final JTextField txtKilometer = new JTextField(10);
     private final JTextField txtTarifPerHari = new JTextField(14);
     private final JComboBox<String> cmbStatus = new JComboBox<>(
-            new String[]{"TERSEDIA", "DISEWA", "PERAWATAN"});
+            new String[]{"TERSEDIA", "DIBOOKING", "DISEWA", "PERAWATAN"});
 
     private final JButton btnSimpan = new JButton("Simpan");
     private final JButton btnUbah = new JButton("Ubah");
@@ -46,7 +46,7 @@ public class KendaraanPanel extends JPanel {
     private final JButton btnRefresh = new JButton("Refresh");
 
     private final DefaultTableModel tableModel = new DefaultTableModel(
-            new Object[]{"ID", "Jenis", "Plat Nomor", "Merek", "Model", "Tahun", "Tarif / Hari", "Status"}, 0) {
+            new Object[]{"ID", "Jenis", "Plat Nomor", "Merk / Tipe", "Tarif / Hari", "Kilometer", "Status"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -72,9 +72,9 @@ public class KendaraanPanel extends JPanel {
         gbc.anchor = GridBagConstraints.WEST;
 
         addRow(formPanel, gbc, 0, "ID", txtId, "Plat Nomor", txtPlatNomor);
-        addRow(formPanel, gbc, 1, "Jenis Kendaraan", cmbJenis, "Merek", txtMerek);
-        addRow(formPanel, gbc, 2, "Model", txtModel, "Tahun", txtTahun);
-        addRow(formPanel, gbc, 3, "Tarif / Hari", txtTarifPerHari, "Status", cmbStatus);
+        addRow(formPanel, gbc, 1, "Jenis Kendaraan", cmbJenis, "Merk / Tipe", txtMerkTipe);
+        addRow(formPanel, gbc, 2, "Tarif / Hari", txtTarifPerHari, "Kilometer", txtKilometer);
+        addRow(formPanel, gbc, 3, "Status", cmbStatus, "", new JLabel());
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
         buttonPanel.add(btnSimpan);
@@ -135,13 +135,29 @@ public class KendaraanPanel extends JPanel {
             JenisKendaraan selected = (JenisKendaraan) cmbJenis.getSelectedItem();
             Integer selectedId = selected != null ? selected.getIdJenis() : null;
 
-            cmbJenis.removeAllItems();
+            DefaultComboBoxModel<JenisKendaraan> model = new DefaultComboBoxModel<>();
             List<JenisKendaraan> list = jenisDao.findAll();
+            JenisKendaraan toSelect = null;
+
             for (JenisKendaraan j : list) {
-                cmbJenis.addItem(j);
-                if (selectedId != null && j.getIdJenis() == selectedId) {
-                    cmbJenis.setSelectedItem(j);
+                boolean exists = false;
+                for (int i = 0; i < model.getSize(); i++) {
+                    if (model.getElementAt(i).getIdJenis() == j.getIdJenis()) {
+                        exists = true;
+                        break;
+                    }
                 }
+                if (!exists) {
+                    model.addElement(j);
+                    if (selectedId != null && j.getIdJenis() == selectedId) {
+                        toSelect = j;
+                    }
+                }
+            }
+
+            cmbJenis.setModel(model);
+            if (toSelect != null) {
+                cmbJenis.setSelectedItem(toSelect);
             }
         } catch (SQLException ex) {
             showError("Gagal memuat jenis kendaraan: " + ex.getMessage());
@@ -158,9 +174,8 @@ public class KendaraanPanel extends JPanel {
                     k.getNamaJenis(),
                     k.getPlatNomor(),
                     k.getMerek(),
-                    k.getModel(),
-                    k.getTahun(),
                     k.getTarifPerHari(),
+                    k.getTahun(),
                     k.getStatus()
                 });
             }
@@ -177,10 +192,9 @@ public class KendaraanPanel extends JPanel {
         Kendaraan k = currentList.get(row);
         txtId.setText(String.valueOf(k.getIdKendaraan()));
         txtPlatNomor.setText(k.getPlatNomor());
-        txtMerek.setText(k.getMerek());
-        txtModel.setText(k.getModel());
-        txtTahun.setText(String.valueOf(k.getTahun()));
+        txtMerkTipe.setText(k.getMerek());
         txtTarifPerHari.setText(String.valueOf(k.getTarifPerHari()));
+        txtKilometer.setText(String.valueOf(k.getTahun()));
         cmbStatus.setSelectedItem(k.getStatus());
 
         for (int i = 0; i < cmbJenis.getItemCount(); i++) {
@@ -261,24 +275,23 @@ public class KendaraanPanel extends JPanel {
         }
 
         String plat = txtPlatNomor.getText().trim().toUpperCase();
-        String merek = txtMerek.getText().trim();
-        String model = txtModel.getText().trim();
-        String tahunText = txtTahun.getText().trim();
+        String merkTipe = txtMerkTipe.getText().trim();
+        String kmText = txtKilometer.getText().trim();
         String tarifText = txtTarifPerHari.getText().trim();
         String status = (String) cmbStatus.getSelectedItem();
 
-        if (plat.isEmpty() || merek.isEmpty() || model.isEmpty()) {
-            showError("Plat nomor, merek, dan model wajib diisi.");
+        if (plat.isEmpty() || merkTipe.isEmpty()) {
+            showError("Plat nomor dan merk / tipe wajib diisi.");
             return null;
         }
 
-        int tahun;
+        int kilometer;
         double tarif;
         try {
-            tahun = Integer.parseInt(tahunText);
+            kilometer = kmText.isEmpty() ? 0 : Integer.parseInt(kmText);
             tarif = Double.parseDouble(tarifText);
-            if (tahun < 1990 || tahun > 2035) {
-                showError("Tahun kendaraan tidak valid.");
+            if (kilometer < 0) {
+                showError("Kilometer tidak boleh negatif.");
                 return null;
             }
             if (tarif <= 0) {
@@ -286,7 +299,7 @@ public class KendaraanPanel extends JPanel {
                 return null;
             }
         } catch (NumberFormatException ex) {
-            showError("Tahun dan tarif per hari harus berupa angka.");
+            showError("Kilometer dan tarif per hari harus berupa angka.");
             return null;
         }
 
@@ -301,9 +314,9 @@ public class KendaraanPanel extends JPanel {
         k.setIdJenis(jenis.getIdJenis());
         k.setNamaJenis(jenis.getNamaJenis());
         k.setPlatNomor(plat);
-        k.setMerek(merek);
-        k.setModel(model);
-        k.setTahun(tahun);
+        k.setMerek(merkTipe);
+        k.setModel("");
+        k.setTahun(kilometer);
         k.setTarifPerHari(tarif);
         k.setStatus(status);
         return k;
@@ -312,9 +325,8 @@ public class KendaraanPanel extends JPanel {
     private void resetForm() {
         txtId.setText("");
         txtPlatNomor.setText("");
-        txtMerek.setText("");
-        txtModel.setText("");
-        txtTahun.setText("");
+        txtMerkTipe.setText("");
+        txtKilometer.setText("0");
         txtTarifPerHari.setText("");
         if (cmbJenis.getItemCount() > 0) {
             cmbJenis.setSelectedIndex(0);

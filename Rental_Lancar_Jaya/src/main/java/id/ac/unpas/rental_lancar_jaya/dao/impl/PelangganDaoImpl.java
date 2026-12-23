@@ -14,11 +14,11 @@ import java.util.List;
 public class PelangganDaoImpl implements PelangganDao {
 
     private static final String BASE_SELECT =
-            "SELECT id_pelanggan, nik, nama_lengkap, no_hp, alamat, no_sim FROM pelanggan ";
+            "SELECT id_pelanggan, nik, nama_pelanggan, no_hp, alamat FROM pelanggan ";
 
     @Override
     public List<Pelanggan> findAll() throws SQLException {
-        String sql = BASE_SELECT + "ORDER BY nama_lengkap ASC";
+        String sql = BASE_SELECT + "ORDER BY nama_pelanggan ASC";
         List<Pelanggan> list = new ArrayList<>();
 
         try (Connection conn = DatabaseUtil.getConnection();
@@ -51,7 +51,7 @@ public class PelangganDaoImpl implements PelangganDao {
 
     @Override
     public int insert(Pelanggan pelanggan) throws SQLException {
-        String sql = "INSERT INTO pelanggan (nik, nama_lengkap, no_hp, alamat, no_sim) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO pelanggan (nik, nama_pelanggan, no_hp, alamat) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DatabaseUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -60,7 +60,6 @@ public class PelangganDaoImpl implements PelangganDao {
             ps.setString(2, pelanggan.getNamaLengkap());
             ps.setString(3, pelanggan.getNoHp());
             ps.setString(4, pelanggan.getAlamat());
-            ps.setString(5, pelanggan.getNoSim());
 
             int affected = ps.executeUpdate();
             if (affected == 0) {
@@ -79,7 +78,7 @@ public class PelangganDaoImpl implements PelangganDao {
 
     @Override
     public boolean update(Pelanggan pelanggan) throws SQLException {
-        String sql = "UPDATE pelanggan SET nik = ?, nama_lengkap = ?, no_hp = ?, alamat = ?, no_sim = ? "
+        String sql = "UPDATE pelanggan SET nik = ?, nama_pelanggan = ?, no_hp = ?, alamat = ? "
                 + "WHERE id_pelanggan = ?";
 
         try (Connection conn = DatabaseUtil.getConnection();
@@ -89,8 +88,7 @@ public class PelangganDaoImpl implements PelangganDao {
             ps.setString(2, pelanggan.getNamaLengkap());
             ps.setString(3, pelanggan.getNoHp());
             ps.setString(4, pelanggan.getAlamat());
-            ps.setString(5, pelanggan.getNoSim());
-            ps.setInt(6, pelanggan.getIdPelanggan());
+            ps.setInt(5, pelanggan.getIdPelanggan());
 
             return ps.executeUpdate() > 0;
         }
@@ -112,10 +110,10 @@ public class PelangganDaoImpl implements PelangganDao {
         Pelanggan p = new Pelanggan();
         p.setIdPelanggan(rs.getInt("id_pelanggan"));
         p.setNik(rs.getString("nik"));
-        p.setNamaLengkap(rs.getString("nama_lengkap"));
+        p.setNamaLengkap(rs.getString("nama_pelanggan"));
         p.setNoHp(rs.getString("no_hp"));
         p.setAlamat(rs.getString("alamat"));
-        p.setNoSim(rs.getString("no_sim"));
+        p.setNoSim("");
         return p;
     }
 }

@@ -15,7 +15,7 @@ public class KendaraanDaoImpl implements KendaraanDao {
 
     private static final String BASE_SELECT =
             "SELECT k.id_kendaraan, k.id_jenis, j.nama_jenis, k.plat_nomor, "
-            + "k.merek, k.model, k.tahun, k.tarif_per_hari, k.status "
+            + "k.merk_tipe, k.tarif_per_hari, k.kilometer, k.status "
             + "FROM kendaraan k "
             + "LEFT JOIN jenis_kendaraan j ON k.id_jenis = j.id_jenis ";
 
@@ -70,8 +70,8 @@ public class KendaraanDaoImpl implements KendaraanDao {
 
     @Override
     public int insert(Kendaraan kendaraan) throws SQLException {
-        String sql = "INSERT INTO kendaraan (id_jenis, plat_nomor, merek, model, tahun, tarif_per_hari, status) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO kendaraan (id_jenis, plat_nomor, merk_tipe, tarif_per_hari, kilometer, status) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DatabaseUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -79,10 +79,9 @@ public class KendaraanDaoImpl implements KendaraanDao {
             ps.setInt(1, kendaraan.getIdJenis());
             ps.setString(2, kendaraan.getPlatNomor());
             ps.setString(3, kendaraan.getMerek());
-            ps.setString(4, kendaraan.getModel());
+            ps.setDouble(4, kendaraan.getTarifPerHari());
             ps.setInt(5, kendaraan.getTahun());
-            ps.setDouble(6, kendaraan.getTarifPerHari());
-            ps.setString(7, kendaraan.getStatus());
+            ps.setString(6, kendaraan.getStatus());
 
             int affected = ps.executeUpdate();
             if (affected == 0) {
@@ -101,8 +100,8 @@ public class KendaraanDaoImpl implements KendaraanDao {
 
     @Override
     public boolean update(Kendaraan kendaraan) throws SQLException {
-        String sql = "UPDATE kendaraan SET id_jenis = ?, plat_nomor = ?, merek = ?, model = ?, "
-                + "tahun = ?, tarif_per_hari = ?, status = ? WHERE id_kendaraan = ?";
+        String sql = "UPDATE kendaraan SET id_jenis = ?, plat_nomor = ?, merk_tipe = ?, "
+                + "tarif_per_hari = ?, kilometer = ?, status = ? WHERE id_kendaraan = ?";
 
         try (Connection conn = DatabaseUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -110,11 +109,10 @@ public class KendaraanDaoImpl implements KendaraanDao {
             ps.setInt(1, kendaraan.getIdJenis());
             ps.setString(2, kendaraan.getPlatNomor());
             ps.setString(3, kendaraan.getMerek());
-            ps.setString(4, kendaraan.getModel());
+            ps.setDouble(4, kendaraan.getTarifPerHari());
             ps.setInt(5, kendaraan.getTahun());
-            ps.setDouble(6, kendaraan.getTarifPerHari());
-            ps.setString(7, kendaraan.getStatus());
-            ps.setInt(8, kendaraan.getIdKendaraan());
+            ps.setString(6, kendaraan.getStatus());
+            ps.setInt(7, kendaraan.getIdKendaraan());
 
             return ps.executeUpdate() > 0;
         }
@@ -151,9 +149,9 @@ public class KendaraanDaoImpl implements KendaraanDao {
         k.setIdJenis(rs.getInt("id_jenis"));
         k.setNamaJenis(rs.getString("nama_jenis"));
         k.setPlatNomor(rs.getString("plat_nomor"));
-        k.setMerek(rs.getString("merek"));
-        k.setModel(rs.getString("model"));
-        k.setTahun(rs.getInt("tahun"));
+        k.setMerek(rs.getString("merk_tipe"));
+        k.setModel("");
+        k.setTahun(rs.getInt("kilometer"));
         k.setTarifPerHari(rs.getDouble("tarif_per_hari"));
         k.setStatus(rs.getString("status"));
         return k;
