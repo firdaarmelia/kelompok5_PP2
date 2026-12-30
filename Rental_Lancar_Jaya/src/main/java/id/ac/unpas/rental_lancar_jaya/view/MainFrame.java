@@ -51,11 +51,7 @@ public class MainFrame extends JFrame {
         tabs.addTab("Kendaraan", new KendaraanPanel());
         tabs.addTab("Pelanggan", new PelangganPanel());
         tabs.addTab("Booking", new BookingPanel(idPenggunaAktif));
-
-        // Slot modul Marsha (aktifkan setelah panel milik Marsha tersedia):
-        // tabs.addTab("Serah Terima", new SerahTerimaPanel(idPenggunaAktif));
-        // tabs.addTab("Pengembalian & Denda", new PengembalianPanel(idPenggunaAktif));
-        // tabs.addTab("Perawatan", new PerawatanPanel(idPenggunaAktif));
+        tabs.addTab("Pengembalian", new PengembalianPanel());
 
         add(tabs, BorderLayout.CENTER);
     }
