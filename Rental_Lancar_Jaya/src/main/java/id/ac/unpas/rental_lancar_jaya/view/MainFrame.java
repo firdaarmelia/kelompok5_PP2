@@ -51,7 +51,9 @@ public class MainFrame extends JFrame {
         tabs.addTab("Kendaraan", new KendaraanPanel());
         tabs.addTab("Pelanggan", new PelangganPanel());
         tabs.addTab("Booking", new BookingPanel(idPenggunaAktif));
+        tabs.addTab("Serah Terima", new SerahTerimaPanel(idPenggunaAktif));
         tabs.addTab("Pengembalian", new PengembalianPanel());
+        tabs.addTab("Perawatan", new PerawatanPanel(idPenggunaAktif));
 
         add(tabs, BorderLayout.CENTER);
     }
